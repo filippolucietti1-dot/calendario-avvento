@@ -1,4 +1,4 @@
-const MODALITA_TEST = true;
+const MODALITA_TEST = false;
 
 const CHIAVE_SALVATAGGIO = "calendario_avvento_risolti_v1";
 let giorniRisolti = JSON.parse(localStorage.getItem(CHIAVE_SALVATAGGIO)) || [];
