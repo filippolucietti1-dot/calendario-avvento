@@ -1,0 +1,4090 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: linear-gradient(160deg, #0b192c 0%, #162b46 50%, #1e1b38 100%);
+  color: #f8fafc;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+#neve {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.contenitore {
+  position: relative;
+  z-index: 1;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 16px 60px;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+h1 {
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  color: #fde68a;
+  text-shadow: 0 2px 12px rgba(253, 230, 138, 0.3);
+  margin-bottom: 8px;
+}
+
+.sottotitolo {
+  color: #cbd5e1;
+  font-size: 1rem;
+  margin-bottom: 20px;
+}
+
+/* Barra di avanzamento */
+.progresso-box {
+  max-width: 420px;
+  margin: 0 auto;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 12px 16px;
+  border-radius: 12px;
+  backdrop-filter: blur(6px);
+}
+
+.progresso-testo {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  margin-bottom: 8px;
+}
+
+.barra-sfondo {
+  height: 10px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+#barra-riempimento {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #f59e0b, #fde047);
+  transition: width 0.5s ease;
+}
+
+/* Griglia delle 24 caselle */
+.griglia {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 16px;
+}
+
+.casella {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  perspective: 800px;
+  cursor: pointer;
+}
+
+.casella-interno {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 2px dashed rgba(253, 230, 138, 0.4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 0.85rem;
+  color: #fde68a;
+}
+
+.sportello {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #991b1b, #7f1d1d);
+  border: 2px solid rgba(253, 230, 138, 0.35);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #fef3c7;
+  transform-origin: left center;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s;
+}
+
+.casella:hover .sportello {
+  filter: brightness(1.12);
+}
+
+.casella.risolta .sportello {
+  transform: rotateY(-110deg);
+  pointer-events: none;
+}
+
+.casella.bloccata .sportello {
+  background: linear-gradient(145deg, #334155, #1e293b);
+  color: #94a3b8;
+  border-color: rgba(148, 163, 184, 0.25);
+}
+
+@keyframes vibra {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+.vibra {
+  animation: vibra 0.3s ease;
+}
+
+/* Regalo Finale */
+.regalo-sezione {
+  margin-top: 36px;
+  text-align: center;
+}
+
+.btn-regalo {
+  padding: 16px 28px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.btn-regalo.bloccato {
+  background: rgba(255, 255, 255, 0.1);
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+.btn-regalo.sbloccato {
+  background: linear-gradient(135deg, #f59e0b, #eab308);
+  color: #1e293b;
+  box-shadow: 0 0 25px rgba(250, 204, 21, 0.5);
+}
+
+.btn-regalo.sbloccato:hover {
+  transform: scale(1.04);
+}
+
+/* Modale */
+.modale {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 100;
+}
+
+.modale-contenuto {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: #1e293b;
+  border: 1px solid rgba(253, 230, 138, 0.3);
+  border-radius: 18px;
+  padding: 24px 22px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  text-align: center;
+}
+
+.chiudi {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  background: none;
+  border: none;
+  color: #94a3b8;
+  font-size: 1.8rem;
+  cursor: pointer;
+}
+
+.badge {
+  display: inline-block;
+  background: rgba(253, 230, 138, 0.15);
+  color: #fde68a;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.modale h2 {
+  margin-bottom: 12px;
+  color: #fff;
+}
+
+.testo-indovinello {
+  font-size: 0.98rem;
+  line-height: 1.45;
+  color: #e2e8f0;
+  margin-bottom: 16px;
+}
+
+#input-risposta {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #475569;
+  background: #0f172a;
+  color: #fff;
+  font-size: 1rem;
+  margin-bottom: 12px;
+}
+
+.btn-principale {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  background: #dc2626;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-principale:hover {
+  background: #b91c1c;
+}
+
+.btn-secondario {
+  margin-top: 12px;
+  background: none;
+  border: 1px solid #fde68a;
+  color: #fde68a;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.errore {
+  color: #fca5a5;
+  margin-top: 10px;
+  font-size: 0.9rem;
+}
+
+.indizio {
+  margin-top: 12px;
+  padding: 10px;
+  background: rgba(253, 230, 138, 0.1);
+  border-radius: 8px;
+  color: #fde68a;
+  font-size: 0.9rem;
+}
+
+.sorpresa-box {
+  background: rgba(34, 197, 94, 0.12);
+  border: 1px solid rgba(34, 197, 94, 0.4);
+  border-radius: 12px;
+  padding: 18px;
+  color: #dcfce7;
+  line-height: 1.5;
+}
+
+.sorpresa-box img {
+  max-width: 100%;
+  border-radius: 10px;
+  margin-top: 12px;
+}
+
+/* Barra test e toast */
+.barra-test {
+  margin-top: 32px;
+  padding: 12px 16px;
+  background: rgba(250, 204, 21, 0.12);
+  border: 1px dashed #facc15;
+  border-radius: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.85rem;
+}
+
+.btn-piccolo {
+  background: #334155;
+  color: #fff;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-left: 6px;
+}
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #0f172a;
+  border: 1px solid #fde68a;
+  color: #fef3c7;
+  padding: 12px 20px;
+  border-radius: 999px;
+  z-index: 200;
+  font-size: 0.9rem;
+}
+
+.nascosto {
+  display: none !important;
+}
+
+/* ===============================
+   STILE MINI-GIOCO WORDLE
+   =============================== */
+.wordle-griglia {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 245px;
+  margin: 0 auto 16px;
+}
+
+.wordle-riga {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.wordle-cella {
+  width: 44px;
+  height: 44px;
+  border: 2px solid #475569;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #ffffff;
+  background: #0f172a;
+  user-select: none;
+  transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+}
+
+.wordle-cella.verde {
+  background: #538d4e;
+  border-color: #538d4e;
+  transform: scale(1.04);
+}
+
+.wordle-cella.giallo {
+  background: #b59f3b;
+  border-color: #b59f3b;
+  transform: scale(1.04);
+}
+
+.wordle-cella.grigio {
+  background: #52525b;
+  border-color: #52525b;
+}
+
+.wordle-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.wordle-form input {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #475569;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  text-align: center;
+}
+
+.wordle-form button {
+  width: auto;
+  padding: 10px 18px;
+}
+/* ===============================
+   STILE MINI-GIOCO COLORE (270)
+   =============================== */
+.colore-griglia {
+  display: grid;
+  grid-template-columns: repeat(18, 1fr);
+  gap: 2px;
+  padding: 6px;
+  background: #0f172a;
+  border-radius: 10px;
+  border: 1px solid #334155;
+  margin-bottom: 14px;
+}
+
+.colore-cella {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border: none;
+  border-radius: 2px;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.12s ease;
+}
+
+.colore-cella:hover {
+  transform: scale(1.25);
+  z-index: 3;
+  position: relative;
+}
+
+.colore-cella.selezionata {
+  outline: 2px solid #ffffff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
+  transform: scale(1.35);
+  z-index: 5;
+  position: relative;
+}
+
+.colore-cella.provata {
+  box-shadow: inset 0 0 0 2px rgba(15, 23, 42, 0.75);
+}
+
+.colore-cella.colore-vinto,
+.colore-cella.colore-debug-target {
+  outline: 2px solid #fde047;
+  box-shadow: 0 0 10px #fde047;
+  transform: scale(1.4);
+  z-index: 6;
+  position: relative;
+}
+
+.colore-controlli {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.colore-anteprima {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  border: 2px solid #94a3b8;
+  background: #0f172a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.colore-controlli .btn-principale:disabled {
+  background: #475569;
+  cursor: not-allowed;
+}
+
+.colore-feedback {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.92rem;
+  color: #f8fafc;
+  margin-bottom: 10px;
+}
+
+.colore-storico {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  max-height: 76px;
+  overflow-y: auto;
+}
+
+.colore-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 999px;
+  padding: 3px 8px;
+  font-size: 0.78rem;
+  color: #cbd5e1;
+}
+
+.colore-pallino {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+}
+/* ===============================
+   STILE MINI-GIOCO DISEGNO SVG
+   =============================== */
+.disegno-indizi {
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  text-align: left;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: #e2e8f0;
+}
+
+.disegno-indizi ul {
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.disegno-palette {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.disegno-colore-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 2px solid #475569;
+  background: #0f172a;
+  color: #f8fafc;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.disegno-colore-btn.attivo {
+  border-color: #fde047;
+  box-shadow: 0 0 10px rgba(253, 224, 71, 0.45);
+  transform: scale(1.06);
+}
+
+.disegno-goccia {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+}
+
+.disegno-area {
+  background: radial-gradient(circle at center, #1e3a5f 0%, #0f172a 100%);
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 10px 10px 8px;
+  margin-bottom: 12px;
+}
+
+.disegno-svg {
+  width: 210px;
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+.disegno-zona {
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+.disegno-zona:hover {
+  filter: brightness(1.12) drop-shadow(0 0 3px rgba(255, 255, 255, 0.6));
+}
+
+.disegno-stato {
+  font-size: 0.8rem;
+  color: #cbd5e1;
+  margin-top: 6px;
+}
+
+.disegno-azioni {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.disegno-azioni .btn-principale {
+  flex: 1;
+}
+/* ===============================
+   STILE MINI-GIOCO REBUS EMOJI
+   =============================== */
+.rebus-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.rebus-card {
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 14px;
+  transition: border-color 0.3s ease, background-color 0.3s ease;
+}
+
+.rebus-card.risolto {
+  border-color: rgba(34, 197, 94, 0.65);
+  background: rgba(34, 197, 94, 0.1);
+}
+
+.rebus-etichetta {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: #fde68a;
+  margin-bottom: 6px;
+}
+
+.rebus-emoji {
+  font-size: 2.1rem;
+  letter-spacing: 6px;
+  margin-bottom: 12px;
+  line-height: 1.3;
+}
+
+.rebus-form {
+  display: flex;
+  gap: 8px;
+}
+
+.rebus-form input {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #475569;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 0.95rem;
+}
+
+.rebus-form button {
+  width: auto;
+  padding: 10px 16px;
+}
+
+.rebus-ok {
+  color: #86efac;
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin-top: 4px;
+}
+/* ===============================
+   STILE MINI-GIOCO BOTTONE CHE SCAPPA
+   =============================== */
+.scappa-arena {
+  position: relative;
+  width: 100%;
+  height: 240px;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px dashed rgba(253, 230, 138, 0.35);
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.btn-scappa {
+  position: absolute;
+  padding: 11px 16px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #dc2626, #ef4444);
+  color: #ffffff;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+  transition: left 0.18s ease-out, top 0.18s ease-out, background 0.25s ease;
+}
+
+.btn-scappa.arreso {
+  background: linear-gradient(135deg, #16a34a, #22c55e);
+  box-shadow: 0 0 18px rgba(34, 197, 94, 0.5);
+}
+
+.scappa-frase {
+  min-height: 24px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #fde68a;
+}
+/* ===============================
+   STILE MINI-GIOCO ANAGRAMMA A TESSERE
+   =============================== */
+.anagramma-frase {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 16px;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 14px 10px;
+  margin-bottom: 14px;
+}
+
+.anagramma-parola {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+}
+
+.anagramma-slot {
+  width: clamp(23px, 6.4vw, 31px);
+  height: clamp(30px, 7.8vw, 38px);
+  border: 2px dashed #475569;
+  border-radius: 6px;
+  background: rgba(30, 41, 59, 0.7);
+  color: #ffffff;
+  font-size: clamp(0.88rem, 3vw, 1.1rem);
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.anagramma-slot.pieno {
+  border-style: solid;
+  border-color: #fde047;
+  background: #1e3a5f;
+}
+
+.anagramma-slot.pieno:hover {
+  background: #7f1d1d;
+  border-color: #fca5a5;
+}
+
+.anagramma-slot.corretto {
+  border-color: #22c55e;
+  background: #16a34a;
+  transform: scale(1.06);
+  pointer-events: none;
+}
+
+.anagramma-tessere {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  margin-bottom: 14px;
+}
+
+.anagramma-tessera {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  border: 1px solid rgba(253, 230, 138, 0.45);
+  background: linear-gradient(145deg, #334155, #1e293b);
+  color: #fef3c7;
+  font-size: 1.1rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+  transition: transform 0.12s ease, opacity 0.2s ease, background 0.2s ease;
+}
+
+.anagramma-tessera:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: linear-gradient(145deg, #475569, #334155);
+}
+
+.anagramma-tessera.usata {
+  opacity: 0.22;
+  cursor: default;
+  transform: scale(0.92);
+  box-shadow: none;
+}
+
+.anagramma-azioni {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+/* ===============================
+   STILE MINI-GIOCO PUZZLE SCORREVOLE
+   =============================== */
+.puzzle-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  font-size: 0.85rem;
+}
+
+.puzzle-livello-badge {
+  background: rgba(253, 230, 138, 0.15);
+  color: #fde68a;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.puzzle-mosse {
+  color: #cbd5e1;
+  font-weight: 600;
+}
+
+.puzzle-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 300px;
+  aspect-ratio: 1 / 1;
+  margin: 0 auto 12px;
+}
+
+.puzzle-board {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  gap: 3px;
+  padding: 4px;
+  background: #0f172a;
+  border: 2px solid #334155;
+  border-radius: 12px;
+  transition: gap 0.3s ease, border-color 0.3s ease;
+}
+
+.puzzle-board.completato {
+  gap: 0;
+  border-color: #22c55e;
+  box-shadow: 0 0 20px rgba(34, 197, 94, 0.4);
+}
+
+.puzzle-tassello {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border: none;
+  padding: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #1e293b;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.puzzle-board.completato .puzzle-tassello {
+  border-radius: 0;
+  cursor: default;
+}
+
+.puzzle-tassello:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.puzzle-tassello canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.puzzle-tassello.vuoto {
+  background: rgba(15, 23, 42, 0.45);
+  border: 1px dashed rgba(148, 163, 184, 0.25);
+  cursor: default;
+}
+
+.puzzle-tassello.fallback {
+  background: linear-gradient(145deg, #334155, #1e293b);
+  color: #fde68a;
+  font-size: 1.5rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.puzzle-numero-badge {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  background: rgba(15, 23, 42, 0.78);
+  color: #fde68a;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.puzzle-anteprima {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid #fde047;
+  cursor: pointer;
+  z-index: 10;
+}
+
+.puzzle-anteprima img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.puzzle-anteprima-label {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15, 23, 42, 0.85);
+  color: #fef3c7;
+  font-size: 0.75rem;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.puzzle-controlli {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.puzzle-controlli .btn-secondario {
+  padding: 6px 11px;
+  font-size: 0.82rem;
+}
+
+.puzzle-feedback {
+  margin-top: 10px;
+  color: #86efac;
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+/* ===============================
+   STILE MINI-GIOCO CRONOMETRO
+   =============================== */
+.crono-box {
+  background: #0f172a;
+  border: 2px solid #334155;
+  border-radius: 14px;
+  padding: 22px 16px 18px;
+  margin-bottom: 14px;
+}
+
+.crono-display {
+  font-family: 'Courier New', ui-monospace, SFMono-Regular, monospace;
+  font-size: clamp(2.6rem, 11vw, 3.6rem);
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #f8fafc;
+  line-height: 1.1;
+  transition: color 0.25s ease;
+}
+
+.crono-unita {
+  font-size: 0.45em;
+  color: #94a3b8;
+  margin-left: 4px;
+}
+
+.crono-display.cieco {
+  color: #fde047;
+  animation: cronoPulsa 0.9s ease-in-out infinite;
+}
+
+.crono-display.vinto {
+  color: #4ade80;
+  text-shadow: 0 0 18px rgba(74, 222, 128, 0.5);
+}
+
+.crono-display.perso {
+  color: #f87171;
+}
+
+@keyframes cronoPulsa {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.crono-stato {
+  margin-top: 8px;
+  font-size: 0.86rem;
+  color: #cbd5e1;
+}
+
+.crono-btn {
+  padding: 15px;
+  font-size: 1.1rem;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.crono-btn.stop {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #0f172a;
+  font-weight: 800;
+  box-shadow: 0 0 20px rgba(245, 158, 11, 0.45);
+}
+
+.crono-feedback {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.crono-feedback.perso {
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #fecaca;
+}
+
+.crono-feedback.vinto {
+  background: rgba(34, 197, 94, 0.14);
+  border: 1px solid rgba(34, 197, 94, 0.45);
+  color: #bbf7d0;
+}
+
+.crono-record {
+  margin-top: 8px;
+  font-size: 0.82rem;
+  color: #fde68a;
+}
+/* ===============================
+   STILE MINI-GIOCO TASTIERA IMPAZZITA
+   =============================== */
+.tastiera-display-box {
+  background: #0f172a;
+  border: 2px solid #475569;
+  border-radius: 12px;
+  min-height: 54px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.tastiera-display-box.vinto {
+  border-color: #22c55e;
+  background: rgba(34, 197, 94, 0.14);
+  box-shadow: 0 0 18px rgba(34, 197, 94, 0.4);
+}
+
+.tastiera-display {
+  font-family: 'Courier New', ui-monospace, SFMono-Regular, monospace;
+  font-size: 1.7rem;
+  font-weight: 800;
+  letter-spacing: 5px;
+  color: #f8fafc;
+}
+
+.tastiera-cursore {
+  font-size: 1.6rem;
+  color: #fde047;
+  margin-left: 2px;
+  animation: cronoPulsa 0.9s step-end infinite;
+}
+
+.tastiera-display-box.vinto .tastiera-cursore {
+  display: none;
+}
+
+.tastiera-stato {
+  min-height: 20px;
+  font-size: 0.82rem;
+  color: #fde68a;
+  margin-bottom: 12px;
+}
+
+.tastiera-griglia {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.tastiera-riga {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+
+.tastiera-riga.riga-media {
+  padding: 0 4%;
+}
+
+.tastiera-tasto {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  border-radius: 7px;
+  border: 1px solid #475569;
+  background: linear-gradient(180deg, #334155, #1e293b);
+  color: #f8fafc;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+  touch-action: manipulation;
+  user-select: none;
+  transition: transform 0.08s ease, background 0.12s ease, border-color 0.12s ease;
+}
+
+.tastiera-tasto:active,
+.tastiera-tasto.premuto {
+  transform: scale(0.92);
+  background: #fde047;
+  color: #0f172a;
+  border-color: #fde047;
+}
+
+.tastiera-tasto.tastiera-canc {
+  flex: 1.6;
+  background: linear-gradient(180deg, #7f1d1d, #450a0a);
+  border-color: #ef4444;
+  font-size: 1.05rem;
+}
+
+.tastiera-tasto.debug-hint {
+  border-color: #fde047;
+  box-shadow: 0 0 8px rgba(253, 224, 71, 0.7);
+  color: #fde047;
+}
+
+.tastiera-azioni {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.tastiera-azioni .btn-principale {
+  flex: 1;
+}
+/* ===============================
+   STILE MINI-GIOCO MINI-SUDOKU
+   =============================== */
+.sudoku-board {
+  width: 100%;
+  max-width: 260px;
+  aspect-ratio: 1 / 1;
+  margin: 0 auto 14px;
+  display: grid;
+  background: #0f172a;
+  border: 3px solid #fde68a;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.sudoku-cella {
+  width: 100%;
+  height: 100%;
+  border: 1px solid #334155;
+  background: #1e293b;
+  color: #fde68a;
+  font-size: 1.55rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sudoku-cella.fissa {
+  background: #0f172a;
+  color: #f8fafc;
+  cursor: default;
+}
+
+.sudoku-cella.bordo-dx {
+  border-right: 3px solid #fde68a;
+}
+
+.sudoku-cella.bordo-giu {
+  border-bottom: 3px solid #fde68a;
+}
+
+.sudoku-cella.selezionata {
+  background: #1e3a5f;
+  box-shadow: inset 0 0 0 3px #fde047;
+}
+
+.sudoku-cella.errore-cella {
+  background: rgba(239, 68, 68, 0.28);
+  color: #fecaca;
+}
+
+.sudoku-cella.vinta {
+  background: rgba(34, 197, 94, 0.22);
+  color: #86efac;
+  cursor: default;
+}
+
+.sudoku-tastierino {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.sudoku-num-btn {
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  border: 1px solid rgba(253, 230, 138, 0.45);
+  background: linear-gradient(145deg, #334155, #1e293b);
+  color: #ffffff;
+  font-size: 1.25rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.1s ease, background 0.15s ease;
+}
+
+.sudoku-num-btn:hover {
+  background: linear-gradient(145deg, #475569, #334155);
+  transform: translateY(-2px);
+}
+
+.sudoku-num-btn:active {
+  transform: scale(0.93);
+}
+
+.sudoku-num-btn.sudoku-canc {
+  background: linear-gradient(145deg, #7f1d1d, #450a0a);
+  border-color: #ef4444;
+}
+
+.sudoku-azioni {
+  display: flex;
+  justify-content: center;
+}
+/* ===============================
+   STILE MINI-GIOCO TROVA L'INTRUSO
+   =============================== */
+.intruso-intro-box {
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid #334155;
+  border-radius: 14px;
+  padding: 20px 16px;
+}
+
+.intruso-intro-icone {
+  font-size: 2rem;
+  letter-spacing: 8px;
+  margin-bottom: 10px;
+}
+
+.intruso-intro-desc {
+  font-size: 0.92rem;
+  color: #cbd5e1;
+  margin-bottom: 16px;
+  line-height: 1.45;
+}
+
+.intruso-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.intruso-badge {
+  background: rgba(253, 230, 138, 0.15);
+  color: #fde68a;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.intruso-timer-txt {
+  font-family: 'Courier New', ui-monospace, SFMono-Regular, monospace;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.intruso-timer-txt.urgente {
+  color: #f87171;
+}
+
+.intruso-barra-bg {
+  width: 100%;
+  height: 8px;
+  background: #0f172a;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 12px;
+  border: 1px solid #334155;
+}
+
+.intruso-barra-fill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #22c55e, #eab308);
+  transition: width 0.05s linear;
+}
+
+.intruso-barra-fill.urgente {
+  background: linear-gradient(90deg, #ef4444, #f97316);
+}
+
+.intruso-griglia {
+  display: grid;
+  gap: 4px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 8px;
+  max-width: 340px;
+  margin: 0 auto;
+}
+
+.intruso-cella {
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  border: 1px solid rgba(71, 85, 105, 0.45);
+  border-radius: 8px;
+  background: #1e293b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  line-height: 1;
+  user-select: none;
+  touch-action: manipulation;
+  transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.intruso-cella:hover {
+  background: #334155;
+  transform: scale(1.06);
+}
+
+.intruso-griglia.finito .intruso-cella {
+  cursor: default;
+  pointer-events: none;
+  opacity: 0.45;
+}
+
+.intruso-cella.sbagliata {
+  background: rgba(239, 68, 68, 0.35);
+  border-color: #ef4444;
+}
+
+.intruso-griglia.finito .intruso-cella.trovata {
+  opacity: 1;
+  background: rgba(34, 197, 94, 0.35);
+  border: 2px solid #4ade80;
+  box-shadow: 0 0 14px rgba(74, 222, 128, 0.7);
+  transform: scale(1.16);
+  z-index: 2;
+}
+
+.intruso-griglia.finito .intruso-cella.rivelata {
+  opacity: 1;
+  background: rgba(250, 204, 21, 0.3);
+  border: 2px solid #fde047;
+  box-shadow: 0 0 14px rgba(253, 224, 71, 0.8);
+  transform: scale(1.16);
+  z-index: 2;
+}
+
+.intruso-cella.intruso-debug {
+  border: 2px dashed #fde047;
+  background: rgba(253, 224, 71, 0.2);
+}
+
+.intruso-feedback {
+  margin-top: 12px;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.intruso-feedback.vinto {
+  color: #86efac;
+}
+
+.intruso-feedback.perso {
+  color: #fca5a5;
+}
+/* Griglia fitta per 80-150+ emoji */
+.intruso-griglia.densa {
+  max-width: 390px;
+  gap: 2px;
+  padding: 5px;
+}
+
+.intruso-griglia.densa .intruso-cella {
+  border-radius: 5px;
+  border-color: transparent;
+  background: rgba(30, 41, 59, 0.35);
+}
+
+.intruso-griglia.densa .intruso-cella:hover {
+  background: rgba(51, 65, 85, 0.7);
+}
+
+.intruso-griglia.densa .intruso-cella.sbagliata {
+  background: rgba(239, 68, 68, 0.45);
+  border-color: #ef4444;
+}
+
+.intruso-griglia.densa .intruso-cella.intruso-debug {
+  border: 2px dashed #fde047;
+  background: rgba(253, 224, 71, 0.25);
+}
+/* ===============================
+   STILE MINI-GIOCO PASSWORD IMPOSSIBILE
+   =============================== */
+.pw-input-wrap {
+  margin-bottom: 10px;
+}
+
+.pw-input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 2px solid #475569;
+  background: #0f172a;
+  color: #f8fafc;
+  font-family: 'Courier New', ui-monospace, SFMono-Regular, monospace;
+  font-size: 1.08rem;
+  font-weight: 700;
+  resize: none;
+  outline: none;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.pw-input:focus {
+  border-color: #fde047;
+}
+
+.pw-input.valida {
+  border-color: #22c55e;
+  box-shadow: 0 0 14px rgba(34, 197, 94, 0.35);
+}
+
+.pw-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: #94a3b8;
+  margin-top: 5px;
+  padding: 0 2px;
+}
+
+.pw-emoji-bar {
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+}
+
+.pw-emoji-label {
+  display: block;
+  font-size: 0.74rem;
+  color: #cbd5e1;
+  margin-bottom: 6px;
+}
+
+.pw-emoji-lista {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+}
+
+.pw-emoji-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid #475569;
+  background: #1e293b;
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.12s ease, background-color 0.15s ease;
+}
+
+.pw-emoji-btn:hover {
+  background: #334155;
+  transform: scale(1.1);
+}
+
+.pw-conferma {
+  background: linear-gradient(135deg, #16a34a, #22c55e);
+  margin-bottom: 12px;
+  box-shadow: 0 0 18px rgba(34, 197, 94, 0.45);
+}
+
+.pw-regole {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+  max-height: 250px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.pw-regola {
+  border-radius: 10px;
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.pw-regola.ko {
+  background: rgba(239, 68, 68, 0.13);
+  border-color: rgba(239, 68, 68, 0.5);
+}
+
+.pw-regola.ok {
+  background: rgba(34, 197, 94, 0.12);
+  border-color: rgba(34, 197, 94, 0.45);
+}
+
+.pw-regola-head {
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-bottom: 3px;
+}
+
+.pw-regola.ko .pw-regola-head {
+  color: #fca5a5;
+}
+
+.pw-regola.ok .pw-regola-head {
+  color: #86efac;
+}
+
+.pw-regola-testo {
+  font-size: 0.86rem;
+  line-height: 1.4;
+  color: #f1f5f9;
+}
+
+.pw-extra {
+  color: #fde68a;
+  font-weight: 700;
+}
+/* ===============================
+   STILE MINI-GIOCO LUCINE DI NATALE (PIPE ROTATE)
+   =============================== */
+.lucine-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  font-size: 0.84rem;
+}
+
+.lucine-stato {
+  background: rgba(253, 230, 138, 0.15);
+  color: #fde68a;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.lucine-mosse {
+  color: #cbd5e1;
+  font-weight: 600;
+}
+
+.lucine-container {
+  max-width: 290px;
+  margin: 0 auto 12px;
+}
+
+.lucine-barra-extra {
+  display: grid;
+  padding: 0 5px;
+}
+
+.lucine-nodo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.lucine-icona {
+  font-size: 1.55rem;
+  line-height: 1;
+  filter: grayscale(0.85) brightness(0.65);
+  transition: transform 0.35s ease, filter 0.35s ease;
+}
+
+.lucine-nodo.acceso .lucine-icona {
+  filter: drop-shadow(0 0 10px rgba(253, 224, 71, 0.95));
+  transform: scale(1.18);
+}
+
+.lucine-gambo {
+  width: 6px;
+  height: 11px;
+  background: #475569;
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.lucine-nodo.acceso .lucine-gambo {
+  background: #fde047;
+  box-shadow: 0 0 10px rgba(253, 224, 71, 0.8);
+}
+
+.lucine-griglia {
+  display: grid;
+  gap: 3px;
+  padding: 5px;
+  background: #0f172a;
+  border: 2px solid #334155;
+  border-radius: 12px;
+  transition: gap 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.lucine-griglia.vinta {
+  gap: 0;
+  border-color: #fde047;
+  box-shadow: 0 0 24px rgba(253, 224, 71, 0.45);
+}
+
+.lucine-cella {
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  border: none;
+  padding: 0;
+  border-radius: 7px;
+  background: #1e293b;
+  cursor: pointer;
+  overflow: hidden;
+  touch-action: manipulation;
+  transition: background-color 0.2s ease, border-radius 0.35s ease;
+}
+
+.lucine-cella:hover {
+  background: #273549;
+}
+
+.lucine-cella.accesa {
+  background: #172554;
+}
+
+.lucine-griglia.vinta .lucine-cella {
+  border-radius: 0;
+  cursor: default;
+}
+
+.lucine-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  transition: transform 0.18s ease-out;
+}
+
+.lucine-filo {
+  stroke: #475569;
+  stroke-width: 11;
+  stroke-linecap: butt;
+  fill: none;
+  transition: stroke 0.2s ease, filter 0.2s ease;
+}
+
+.lucine-cella.accesa .lucine-filo {
+  stroke: #fde047;
+  filter: drop-shadow(0 0 4px rgba(253, 224, 71, 0.85));
+}
+
+.lucine-bulb {
+  fill: #334155;
+  stroke: #0f172a;
+  stroke-width: 2;
+  transition: fill 0.2s ease, filter 0.2s ease;
+}
+
+.lucine-cella.accesa .lucine-bulb {
+  fill: var(--bulb-col);
+  stroke: #ffffff;
+  filter: drop-shadow(0 0 5px var(--bulb-col));
+}
+
+.lucine-azioni {
+  display: flex;
+  justify-content: center;
+}
+
+.lucine-feedback {
+  margin-top: 10px;
+  color: #86efac;
+  font-weight: 700;
+  font-size: 0.94rem;
+}
+/* ===============================
+   STILE MINI-GIOCO PIANOFORTE
+   =============================== */
+.piano-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.piano-badge {
+  background: rgba(253, 230, 138, 0.15);
+  color: #fde68a;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.piano-pallini {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.piano-pallino {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #334155;
+  border: 1px solid #475569;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.piano-pallino.corrente {
+  border-color: #fde047;
+  transform: scale(1.18);
+}
+
+.piano-pallino.fatto {
+  background: #22c55e;
+  border-color: #86efac;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.6);
+}
+
+.piano-tastiera {
+  display: flex;
+  gap: 6px;
+  padding: 10px 8px 12px;
+  background: #0f172a;
+  border: 2px solid #334155;
+  border-radius: 14px;
+  margin-bottom: 12px;
+  transition: opacity 0.2s ease;
+}
+
+.piano-tastiera.bloccata .piano-tasto {
+  cursor: default;
+}
+
+.piano-tasto {
+  flex: 1;
+  height: 138px;
+  border: 1px solid #cbd5e1;
+  border-bottom: 6px solid #94a3b8;
+  border-radius: 6px 6px 10px 10px;
+  background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+  color: #0f172a;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 0 12px;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition: transform 0.08s ease, background 0.12s ease, box-shadow 0.12s ease;
+}
+
+.piano-tasto-barra {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 10px;
+  background: var(--nota-col);
+}
+
+.piano-tasto-nome {
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.piano-tasto-num {
+  font-size: 0.72rem;
+  color: #64748b;
+  margin-top: 3px;
+  font-weight: 700;
+}
+
+.piano-tasto.attivo {
+  transform: translateY(4px);
+  border-bottom-width: 2px;
+  background: var(--nota-col);
+  color: #ffffff;
+  border-color: #ffffff;
+  box-shadow: 0 0 18px var(--nota-col);
+}
+
+.piano-tasto.attivo .piano-tasto-num {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.piano-tasto.sbagliato {
+  transform: translateY(3px);
+  background: #ef4444;
+  color: #ffffff;
+  border-color: #fca5a5;
+  box-shadow: 0 0 16px rgba(239, 68, 68, 0.7);
+}
+
+.piano-stato {
+  min-height: 22px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #fde68a;
+  margin-bottom: 12px;
+}
+
+.piano-stato.ok {
+  color: #86efac;
+}
+
+.piano-stato.err {
+  color: #fca5a5;
+}
+
+.piano-prossimo {
+  background: linear-gradient(135deg, #16a34a, #22c55e);
+}
+/* ===============================
+   STILE MINI-GIOCO TORCIA NEL BUIO
+   =============================== */
+.torcia-frame {
+  width: 100%;
+  max-width: 360px;
+  margin: 0 auto 12px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid #334155;
+  background: #020617;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+}
+
+.torcia-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 360 / 260;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+
+.torcia-form {
+  display: flex;
+  gap: 8px;
+}
+
+.torcia-form input {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #475569;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 0.95rem;
+}
+
+.torcia-form button {
+  width: auto;
+  padding: 10px 16px;
+}
+/* ===============================
+   STILE MINI-GIOCO SCIOGLI IL PUPAZZO
+   =============================== */
+.sciogli-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 0.84rem;
+}
+
+.sciogli-badge {
+  background: rgba(253, 230, 138, 0.15);
+  color: #fde68a;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-weight: 700;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.sciogli-badge.pericolo {
+  background: rgba(239, 68, 68, 0.22);
+  color: #fca5a5;
+}
+
+.sciogli-stato-breve {
+  color: #cbd5e1;
+  font-weight: 600;
+}
+
+.sciogli-scena {
+  max-width: 240px;
+  margin: 0 auto 8px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid #334155;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+}
+
+.sciogli-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.pup-parte {
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.pup-nascosta {
+  opacity: 0;
+  transform: translateY(8px) scale(0.75);
+  pointer-events: none;
+}
+
+#pup-pozza {
+  transition: rx 0.35s ease, ry 0.35s ease;
+}
+
+.sciogli-messaggio {
+  min-height: 22px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #fde68a;
+  margin-bottom: 12px;
+}
+
+.sciogli-messaggio.vinto {
+  color: #86efac;
+}
+
+.sciogli-messaggio.perso {
+  color: #fca5a5;
+}
+
+.sciogli-frase {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 16px;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 13px 10px;
+  margin-bottom: 14px;
+}
+
+.sciogli-parola {
+  display: flex;
+  gap: 4px;
+}
+
+.sciogli-slot {
+  width: clamp(22px, 6.2vw, 30px);
+  height: clamp(30px, 7.6vw, 36px);
+  border-bottom: 3px solid #64748b;
+  border-radius: 4px 4px 0 0;
+  background: rgba(30, 41, 59, 0.65);
+  color: #f8fafc;
+  font-size: clamp(0.95rem, 3.2vw, 1.15rem);
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.sciogli-slot.scoperta {
+  border-bottom-color: #fde047;
+  background: rgba(30, 58, 95, 0.85);
+}
+
+.sciogli-slot.vinta {
+  border-bottom-color: #22c55e;
+  background: rgba(22, 163, 74, 0.35);
+  color: #86efac;
+}
+
+.sciogli-segno {
+  display: flex;
+  align-items: flex-end;
+  padding: 0 2px 4px;
+  font-weight: 800;
+  color: #fde68a;
+}
+
+.sciogli-tastiera {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sciogli-riga {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+
+.sciogli-riga.riga-media {
+  padding: 0 4%;
+}
+
+.sciogli-tasto {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  border-radius: 7px;
+  border: 1px solid #475569;
+  background: linear-gradient(180deg, #334155, #1e293b);
+  color: #f8fafc;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+  user-select: none;
+  touch-action: manipulation;
+  transition: transform 0.08s ease, background 0.15s ease, opacity 0.2s ease;
+}
+
+.sciogli-tasto:hover:not(:disabled) {
+  background: linear-gradient(180deg, #475569, #334155);
+}
+
+.sciogli-tasto:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.sciogli-tasto.giusta {
+  background: #16a34a;
+  border-color: #4ade80;
+  color: #ffffff;
+  cursor: default;
+}
+
+.sciogli-tasto.sbagliata {
+  background: rgba(127, 29, 29, 0.55);
+  border-color: rgba(239, 68, 68, 0.4);
+  color: #fca5a5;
+  opacity: 0.4;
+  cursor: default;
+}
+/* ===============================
+   STILE MINI-GIOCO CODICE MORSE
+   =============================== */
+.morse-messaggio-box {
+  background: #0f172a;
+  border: 2px solid #334155;
+  border-radius: 14px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.morse-messaggio-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.morse-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #fde68a;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.morse-audio-btn {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(253, 230, 138, 0.45);
+  background: rgba(253, 230, 138, 0.12);
+  color: #fde68a;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.morse-audio-btn:hover:not(:disabled) {
+  background: rgba(253, 230, 138, 0.24);
+}
+
+.morse-sequenza {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+}
+
+.morse-chip {
+  position: relative;
+  min-width: 54px;
+  padding: 12px 10px 8px;
+  border-radius: 10px;
+  background: #1e293b;
+  border: 1px solid #475569;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+}
+
+.morse-chip.attiva {
+  border-color: #fde047;
+  background: #1e3a5f;
+  transform: scale(1.06);
+  box-shadow: 0 0 12px rgba(253, 224, 71, 0.45);
+}
+
+.morse-chip.vinta {
+  border-color: #22c55e;
+  background: rgba(34, 197, 94, 0.2);
+}
+
+.morse-chip-num {
+  position: absolute;
+  top: 2px;
+  left: 5px;
+  font-size: 0.62rem;
+  color: #94a3b8;
+  font-weight: 700;
+}
+
+.morse-chip-codice {
+  font-family: 'Courier New', ui-monospace, SFMono-Regular, monospace;
+  font-size: 1.25rem;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: #f8fafc;
+}
+
+.morse-form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.morse-form input {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #475569;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 0.95rem;
+}
+
+.morse-form button {
+  width: auto;
+  padding: 10px 16px;
+}
+
+.morse-legenda-box {
+  margin-top: 10px;
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 10px;
+  text-align: left;
+}
+
+.morse-legenda-titolo {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #fde68a;
+  cursor: pointer;
+  user-select: none;
+  list-style: none;
+  text-align: center;
+}
+
+.morse-legenda-griglia {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+
+.morse-legenda-voce {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid rgba(71, 85, 105, 0.45);
+}
+
+.morse-leg-char {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #fde68a;
+}
+
+.morse-leg-cod {
+  font-family: 'Courier New', ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #f8fafc;
+  letter-spacing: 1px;
+}
+/* ===============================
+   STILE MINI-GIOCO FINTO ERRORE 404
+   =============================== */
+.err404-card {
+  background: #0f172a;
+  border: 2px solid #334155;
+  border-radius: 14px;
+  overflow: hidden;
+  text-align: center;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.err404-card.risolto {
+  border-color: #22c55e;
+  box-shadow: 0 0 22px rgba(34, 197, 94, 0.4);
+}
+
+.err404-barra-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: #1e293b;
+  border-bottom: 1px solid #334155;
+}
+
+.err404-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.err404-dot.rosso { background: #ef4444; }
+.err404-dot.giallo { background: #facc15; }
+.err404-dot.verde { background: #22c55e; }
+
+.err404-url {
+  margin-left: 6px;
+  font-family: 'Courier New', ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.72rem;
+  color: #94a3b8;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.err404-body {
+  padding: 20px 16px 18px;
+}
+
+.err404-codice {
+  display: inline-block;
+  background: none;
+  border: none;
+  padding: 2px 10px;
+  font-family: 'Courier New', ui-monospace, SFMono-Regular, monospace;
+  font-size: 3.4rem;
+  font-weight: 900;
+  letter-spacing: 3px;
+  color: #f87171;
+  cursor: default;
+  line-height: 1;
+  margin-bottom: 8px;
+  transition: color 0.3s ease, transform 0.2s ease, text-shadow 0.3s ease;
+}
+
+.err404-codice.indizio-attivo {
+  cursor: pointer;
+  animation: err404Occhiolino 1.6s ease-in-out infinite;
+}
+
+@keyframes err404Occhiolino {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); text-shadow: 0 0 14px rgba(248, 113, 113, 0.7); }
+}
+
+.err404-card.risolto .err404-codice {
+  color: #4ade80;
+  font-size: 2.5rem;
+  text-shadow: 0 0 16px rgba(74, 222, 128, 0.55);
+}
+
+.err404-titolo {
+  font-size: 1.1rem;
+  color: #f8fafc;
+  margin-bottom: 6px;
+}
+
+.err404-desc {
+  font-size: 0.88rem;
+  color: #cbd5e1;
+  line-height: 1.45;
+  margin-bottom: 10px;
+}
+
+.err404-tech {
+  display: inline-block;
+  font-family: 'Courier New', ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.72rem;
+  color: #94a3b8;
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid #334155;
+  padding: 4px 8px;
+  border-radius: 6px;
+  margin-bottom: 14px;
+}
+
+.err404-card.risolto .err404-tech {
+  color: #86efac;
+  border-color: rgba(34, 197, 94, 0.45);
+}
+
+.err404-azioni {
+  max-width: 200px;
+  margin: 0 auto;
+}
+
+.err404-log {
+  margin-top: 12px;
+  font-size: 0.83rem;
+  color: #fde68a;
+  line-height: 1.4;
+}
+/* ===============================
+   STILE MINI-GIOCO MANO FERMA
+   =============================== */
+.mano-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 0.84rem;
+}
+
+.mano-badge {
+  background: rgba(253, 230, 138, 0.15);
+  color: #fde68a;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.mano-stato {
+  color: #cbd5e1;
+  font-weight: 600;
+}
+
+.mano-frame {
+  width: 100%;
+  max-width: 360px;
+  margin: 0 auto 10px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid #334155;
+  background: #090f1d;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.mano-frame.errore-flash {
+  border-color: #ef4444;
+  box-shadow: 0 0 18px rgba(239, 68, 68, 0.55);
+}
+
+.mano-frame.vinto {
+  border-color: #22c55e;
+  box-shadow: 0 0 20px rgba(34, 197, 94, 0.45);
+}
+
+.mano-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 360 / 260;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+
+.mano-feedback {
+  margin-top: 8px;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.mano-feedback.perso { color: #fca5a5; }
+.mano-feedback.vinto { color: #86efac; }
+.mano-feedback.info  { color: #fde68a; }
+/* ===============================
+   STILE MINI-GIOCO NON PREMERE IL BOTTONE ROSSO
+   =============================== */
+.nprem-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.nprem-timer {
+  font-family: 'Courier New', ui-monospace, SFMono-Regular, monospace;
+  font-size: 1.55rem;
+  font-weight: 900;
+  color: #f8fafc;
+  background: #0f172a;
+  border: 2px solid #334155;
+  padding: 4px 14px;
+  border-radius: 10px;
+  transition: color 0.25s ease, border-color 0.25s ease;
+}
+
+.nprem-timer.bloccato {
+  color: #fde047;
+  border-color: #eab308;
+}
+
+.nprem-timer.vinto {
+  color: #4ade80;
+  border-color: #22c55e;
+  box-shadow: 0 0 14px rgba(34, 197, 94, 0.45);
+}
+
+.nprem-tentativi {
+  font-size: 0.84rem;
+  color: #cbd5e1;
+  font-weight: 600;
+}
+
+.nprem-arena {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 18px 10px;
+  margin-bottom: 12px;
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid #334155;
+  border-radius: 14px;
+}
+
+.nprem-btn-rosso {
+  width: 148px;
+  height: 148px;
+  border-radius: 50%;
+  border: 6px solid #7f1d1d;
+  background: radial-gradient(circle at 35% 30%, #f87171, #dc2626 55%, #991b1b 100%);
+  color: #ffffff;
+  font-size: 1.15rem;
+  font-weight: 900;
+  letter-spacing: 1px;
+  line-height: 1.2;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  box-shadow:
+    0 10px 0 #450a0a,
+    0 14px 26px rgba(220, 38, 38, 0.45),
+    inset 0 4px 10px rgba(255, 255, 255, 0.35);
+  animation: npremPulsa 1.8s ease-in-out infinite;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.3s ease;
+}
+
+.nprem-btn-rosso:active:not(:disabled) {
+  transform: translateY(7px);
+  box-shadow:
+    0 3px 0 #450a0a,
+    0 6px 14px rgba(220, 38, 38, 0.35),
+    inset 0 4px 10px rgba(255, 255, 255, 0.25);
+}
+
+.nprem-btn-rosso.disattivato {
+  animation: none;
+  border-color: #14532d;
+  background: radial-gradient(circle at 35% 30%, #4ade80, #16a34a 60%, #15803d 100%);
+  box-shadow: 0 6px 0 #14532d, 0 0 22px rgba(34, 197, 94, 0.5);
+  cursor: default;
+}
+
+@keyframes npremPulsa {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+
+.nprem-frase {
+  min-height: 40px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #fde68a;
+  line-height: 1.4;
+}
+
+.nprem-frase.errore-txt {
+  color: #fca5a5;
+}
+
+.nprem-frase.vinto-txt {
+  color: #86efac;
+}
+
+.nprem-salta {
+  margin-top: 6px;
+  border-color: #fde047;
+  color: #fde68a;
+}
+/* ===============================
+   STILE MINI-GIOCO LUCCHETTO A COMBINAZIONE
+   =============================== */
+.lucchetto-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 6px auto 14px;
+}
+
+.lucchetto-arco {
+  width: 112px;
+  height: 54px;
+  border: 11px solid #cbd5e1;
+  border-bottom: none;
+  border-radius: 56px 56px 0 0;
+  margin-bottom: -6px;
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.35s ease;
+  transform-origin: left bottom;
+}
+
+.lucchetto-wrap.aperto .lucchetto-arco {
+  transform: translateY(-14px) rotate(-18deg);
+  border-color: #4ade80;
+}
+
+.lucchetto-corpo {
+  width: 100%;
+  max-width: 280px;
+  background: linear-gradient(160deg, #334155 0%, #1e293b 55%, #0f172a 100%);
+  border: 2px solid #fde68a;
+  border-radius: 18px;
+  padding: 14px 12px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.lucchetto-wrap.aperto .lucchetto-corpo {
+  border-color: #22c55e;
+  box-shadow: 0 0 24px rgba(34, 197, 94, 0.45);
+}
+
+.lucchetto-rotelle {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.lucchetto-rotella {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.lucchetto-freccia {
+  width: 100%;
+  height: 28px;
+  border-radius: 7px;
+  border: 1px solid #475569;
+  background: #0f172a;
+  color: #fde68a;
+  font-size: 0.78rem;
+  cursor: pointer;
+  padding: 0;
+  touch-action: manipulation;
+  user-select: none;
+  transition: background-color 0.12s ease, transform 0.08s ease;
+}
+
+.lucchetto-freccia:hover {
+  background: #1e3a5f;
+}
+
+.lucchetto-freccia:active {
+  transform: scale(0.92);
+}
+
+.lucchetto-cifra {
+  width: 100%;
+  height: 50px;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #020617 0%, #0f172a 50%, #020617 100%);
+  border: 2px solid #475569;
+  color: #f8fafc;
+  font-family: 'Courier New', ui-monospace, SFMono-Regular, monospace;
+  font-size: 1.75rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  transition: border-color 0.25s ease, color 0.25s ease;
+}
+
+.lucchetto-cifra.scatto {
+  animation: lucchettoScatto 0.14s ease-out;
+}
+
+@keyframes lucchettoScatto {
+  0% { transform: scale(0.88); }
+  100% { transform: scale(1); }
+}
+
+.lucchetto-wrap.aperto .lucchetto-cifra {
+  border-color: #22c55e;
+  color: #86efac;
+}
+
+.lucchetto-indizi-box {
+  margin-top: 10px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 12px;
+  text-align: left;
+}
+
+.lucchetto-indizi-titolo {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #fde68a;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-bottom: 8px;
+}
+
+.lucchetto-indizi-lista {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 0.86rem;
+  color: #e2e8f0;
+  line-height: 1.35;
+}
+
+.lucchetto-indizi-lista li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.lucchetto-num-badge {
+  flex-shrink: 0;
+  background: rgba(253, 230, 138, 0.16);
+  color: #fde68a;
+  font-weight: 800;
+  font-size: 0.76rem;
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+/* ===============================
+   STILE MINI-GIOCO LIGHTS OUT (3x3)
+   =============================== */
+.lights-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  font-size: 0.84rem;
+}
+
+.lights-badge {
+  background: rgba(253, 230, 138, 0.15);
+  color: #fde68a;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.lights-mosse {
+  color: #cbd5e1;
+  font-weight: 600;
+}
+
+.lights-griglia {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  max-width: 264px;
+  margin: 0 auto 14px;
+  padding: 12px;
+  background: #0f172a;
+  border: 2px solid #334155;
+  border-radius: 16px;
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.lights-griglia.vinta {
+  border-color: #fde047;
+  box-shadow: 0 0 24px rgba(253, 224, 71, 0.45);
+}
+
+.lights-cella {
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  border-radius: 14px;
+  border: 2px solid #334155;
+  background: #1e293b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  user-select: none;
+  touch-action: manipulation;
+  transition: transform 0.1s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.lights-cella:active {
+  transform: scale(0.92);
+}
+
+.lights-icona {
+  font-size: 2rem;
+  filter: grayscale(1) brightness(0.45);
+  transition: filter 0.2s ease, transform 0.2s ease;
+}
+
+.lights-cella.accesa {
+  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.22), var(--lamp-col));
+  border-color: #ffffff;
+  box-shadow: 0 0 16px var(--lamp-col);
+}
+
+.lights-cella.accesa .lights-icona {
+  filter: drop-shadow(0 0 8px #ffffff);
+  transform: scale(1.1);
+}
+
+.lights-azioni {
+  display: flex;
+  justify-content: center;
+}
+
+.lights-feedback {
+  margin-top: 10px;
+  color: #86efac;
+  font-weight: 700;
+  font-size: 0.94rem;
+}
+/* Stile suggerimento Lights Out */
+.lights-azioni {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.lights-hint {
+  border-color: #fde047;
+  color: #fde68a;
+}
+
+.lights-cella.suggerita {
+  border: 3px dashed #fde047;
+  box-shadow: 0 0 18px rgba(253, 224, 71, 0.9);
+  animation: lightsSuggerita 0.9s ease-in-out infinite;
+}
+
+@keyframes lightsSuggerita {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+}
+/* ===============================
+   STILE MINI-GIOCO 24: BATTAGLIA 2.5D PIPPI & MINU
+   =============================== */
+.pk-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  gap: 8px;
+}
+
+.pk-topbar-dx {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pk-badge {
+  background: rgba(253, 230, 138, 0.16);
+  color: #fde68a;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.pk-combo-pill {
+  background: rgba(148, 163, 184, 0.16);
+  color: #e2e8f0;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+}
+
+.pk-combo-pill.pronta {
+  background: rgba(250, 204, 21, 0.25);
+  color: #fef08a;
+  border-color: #fde047;
+  box-shadow: 0 0 12px rgba(253, 224, 71, 0.45);
+}
+
+.pk-icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid #475569;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 0.85rem;
+  cursor: pointer;
+  padding: 0;
+}
+
+.pk-viewport {
+  position: relative;
+  width: 100%;
+  height: 255px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 2px solid #334155;
+  background: #060b19;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+  margin-bottom: 10px;
+}
+
+.pk-camera {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  perspective: 520px;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pk-camera.cam-player {
+  transform: scale(1.07) translate(10px, -6px);
+}
+
+.pk-camera.cam-enemy {
+  transform: scale(1.07) translate(-10px, 6px);
+}
+
+.pk-camera.cam-combo {
+  transform: scale(1.13);
+}
+
+.pk-camera.cam-shake {
+  animation: pkShake 0.36s ease-in-out;
+}
+
+@keyframes pkShake {
+  0%, 100% { filter: brightness(1); }
+  25% { transform: scale(1.08) translate(-5px, 3px); filter: brightness(1.18); }
+  55% { transform: scale(1.08) translate(5px, -3px); }
+  80% { transform: scale(1.05) translate(-3px, 2px); }
+}
+
+.pk-sky {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 18%, #1e3a5f 0%, #0f172a 55%, #060b19 100%);
+}
+
+/* Pavimento 3D prospettico */
+.pk-floor-3d {
+  position: absolute;
+  left: -25%;
+  right: -25%;
+  bottom: -42px;
+  height: 170px;
+  background-color: #0b1529;
+  background-image:
+    linear-gradient(rgba(56, 189, 248, 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.16) 1px, transparent 1px);
+  background-size: 28px 28px;
+  transform: rotateX(64deg);
+  transform-origin: center bottom;
+  border-top: 2px solid rgba(56, 189, 248, 0.38);
+  box-shadow: inset 0 24px 36px rgba(6, 11, 25, 0.85);
+}
+
+.pk-neve-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(2px 2px at 18% 24%, rgba(255, 255, 255, 0.65), transparent),
+    radial-gradient(2px 2px at 76% 16%, rgba(255, 255, 255, 0.55), transparent),
+    radial-gradient(1.5px 1.5px at 48% 36%, rgba(255, 255, 255, 0.5), transparent),
+    radial-gradient(2px 2px at 88% 42%, rgba(255, 255, 255, 0.55), transparent);
+  animation: pkNeveFloat 4s ease-in-out infinite alternate;
+}
+
+@keyframes pkNeveFloat {
+  0% { transform: translateY(-4px); opacity: 0.65; }
+  100% { transform: translateY(6px); opacity: 1; }
+}
+
+/* HUD barre vita */
+.pk-hud {
+  position: absolute;
+  z-index: 5;
+  width: 158px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1.5px solid rgba(148, 163, 184, 0.45);
+  border-radius: 10px;
+  padding: 6px 8px;
+  text-align: left;
+  backdrop-filter: blur(4px);
+}
+
+.pk-hud-enemy {
+  top: 10px;
+  left: 10px;
+}
+
+.pk-hud-player {
+  bottom: 10px;
+  right: 10px;
+  border-color: rgba(253, 230, 138, 0.55);
+}
+
+.pk-hud-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.76rem;
+  color: #f8fafc;
+  margin-bottom: 4px;
+}
+
+.pk-type-tag {
+  font-size: 0.6rem;
+  color: #fde68a;
+  background: rgba(253, 230, 138, 0.14);
+  padding: 1px 5px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.pk-hp-track {
+  width: 100%;
+  height: 7px;
+  background: #1e293b;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 3px;
+}
+
+.pk-hp-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  transition: width 0.4s ease, background-color 0.3s ease;
+}
+
+.pk-hp-txt {
+  font-size: 0.66rem;
+  color: #cbd5e1;
+  font-weight: 700;
+}
+
+/* Unità 2.5D (pedana + standee) */
+.pk-unit {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pk-enemy-unit {
+  top: 20px;
+  right: 22px;
+}
+
+.pk-player-unit {
+  bottom: 14px;
+  left: 20px;
+  z-index: 4;
+}
+
+.pk-pedana {
+  position: absolute;
+  bottom: -6px;
+  border-radius: 50%;
+  transform: rotateX(68deg);
+  pointer-events: none;
+}
+
+.pk-pedana-enemy {
+  width: 104px;
+  height: 46px;
+  background: radial-gradient(circle, rgba(248, 113, 113, 0.45), rgba(15, 23, 42, 0.1) 70%);
+  border: 2px solid rgba(248, 113, 113, 0.45);
+}
+
+.pk-pedana-player {
+  width: 122px;
+  height: 52px;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.45), rgba(15, 23, 42, 0.1) 70%);
+  border: 2px solid rgba(253, 230, 138, 0.55);
+}
+
+.pk-standee {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 2.5px solid var(--unit-glow, #fde68a);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.55), 0 0 16px var(--unit-glow, rgba(253, 230, 138, 0.35));
+  background: #0f172a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: pkRespiro 2.6s ease-in-out infinite;
+  transition: opacity 0.45s ease, transform 0.35s ease;
+}
+
+.pk-standee-enemy {
+  width: 92px;
+  height: 92px;
+}
+
+.pk-standee-player {
+  width: 108px;
+  height: 108px;
+}
+
+.pk-standee img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pk-fallback-emoji {
+  font-size: 3rem;
+}
+
+@keyframes pkRespiro {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.pk-standee.lunge-r {
+  animation: pkLungeR 0.38s ease-out;
+}
+.pk-standee.lunge-l {
+  animation: pkLungeL 0.38s ease-out;
+}
+.pk-standee.hit {
+  animation: pkHit 0.38s ease-in-out;
+}
+.pk-standee.heal {
+  box-shadow: 0 0 26px rgba(74, 222, 128, 0.9);
+  border-color: #4ade80;
+}
+.pk-standee.sconfitto {
+  opacity: 0;
+  transform: translateY(24px) scale(0.65);
+}
+
+@keyframes pkLungeR {
+  0% { transform: translate(0, 0) scale(1); }
+  45% { transform: translate(34px, -16px) scale(1.1); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+@keyframes pkLungeL {
+  0% { transform: translate(0, 0) scale(1); }
+  45% { transform: translate(-34px, 16px) scale(1.1); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+@keyframes pkHit {
+  0%, 100% { transform: translateX(0); filter: brightness(1); }
+  25% { transform: translateX(-7px); filter: brightness(2); }
+  60% { transform: translateX(7px); filter: brightness(0.75); }
+}
+
+/* Numeri danno fluttuanti */
+.pk-float-dmg {
+  position: absolute;
+  top: -8px;
+  font-weight: 900;
+  font-size: 1.15rem;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 8;
+}
+
+.pk-float-dmg.dmg  { color: #fca5a5; }
+.pk-float-dmg.heal { color: #86efac; }
+.pk-float-dmg.crit { color: #fde047; font-size: 1.35rem; }
+
+.pk-float-dmg.attiva {
+  animation: pkFloatUp 0.82s ease-out forwards;
+}
+
+@keyframes pkFloatUp {
+  0%   { opacity: 1; transform: translateY(6px) scale(0.9); }
+  30%  { opacity: 1; transform: translateY(-10px) scale(1.15); }
+  100% { opacity: 0; transform: translateY(-28px) scale(1); }
+}
+
+.pk-fx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 9;
+}
+
+/* Log & comandi */
+.pk-log {
+  min-height: 44px;
+  background: #0f172a;
+  border: 1.5px solid #334155;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 0.84rem;
+  color: #f8fafc;
+  line-height: 1.35;
+  margin-bottom: 10px;
+  text-align: left;
+}
+
+.pk-combo-btn {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  border: 2px solid #fef08a;
+  background: linear-gradient(135deg, #eab308, #f97316);
+  color: #0f172a;
+  font-size: 0.84rem;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.55);
+  animation: pkComboPulse 1.1s ease-in-out infinite;
+}
+
+@keyframes pkComboPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+
+.pk-mosse-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.pk-mossa-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1.5px solid #475569;
+  background: #1e293b;
+  color: #f8fafc;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.1s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.pk-mossa-btn:hover:not(:disabled) {
+  border-color: #fde68a;
+  background: #273549;
+}
+
+.pk-mossa-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.pk-mossa-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.pk-mossa-cura {
+  border-color: rgba(74, 222, 128, 0.55);
+}
+
+.pk-mossa-titolo {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.pk-mossa-desc {
+  font-size: 0.7rem;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+
+.pk-footer-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.pk-switch-btn {
+  width: 100%;
+  font-size: 0.84rem;
+}
+/* ===============================
+   INTRO ANIMATA BATTAGLIA 24
+   =============================== */
+.pk-intro {
+  background: radial-gradient(circle at 50% 20%, #1e293b 0%, #0f172a 65%, #060b19 100%);
+  border: 2px solid #fde68a;
+  border-radius: 16px;
+  padding: 20px 16px;
+  text-align: center;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55), 0 0 22px rgba(253, 230, 138, 0.2);
+  animation: pkIntroIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pk-intro.pk-intro-out {
+  animation: pkIntroOut 0.38s ease-in forwards;
+}
+
+@keyframes pkIntroIn {
+  0%   { opacity: 0; transform: scale(0.92) translateY(10px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes pkIntroOut {
+  0%   { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.06); }
+}
+
+.pk-intro-badge {
+  display: inline-block;
+  background: rgba(253, 230, 138, 0.16);
+  color: #fde68a;
+  border: 1px solid rgba(253, 230, 138, 0.45);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+}
+
+.pk-intro-cats {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.pk-intro-avatar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  animation: pkAvatarPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+
+.pk-intro-avatar.minu {
+  animation-delay: 0.15s;
+}
+
+@keyframes pkAvatarPop {
+  0%   { opacity: 0; transform: scale(0.5) translateY(12px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.pk-intro-avatar img {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #fde68a;
+  box-shadow: 0 0 16px rgba(253, 230, 138, 0.45);
+}
+
+.pk-intro-avatar.pippi img {
+  border-color: #a78bfa;
+  box-shadow: 0 0 16px rgba(167, 139, 250, 0.5);
+}
+
+.pk-intro-avatar.minu img {
+  border-color: #fb923c;
+  box-shadow: 0 0 16px rgba(251, 146, 60, 0.5);
+}
+
+.pk-intro-avatar span {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.pk-intro-vs {
+  font-size: 1.5rem;
+  animation: pkComboPulse 1.2s ease-in-out infinite;
+}
+
+.pk-intro-title {
+  font-size: 1.15rem;
+  color: #fde68a;
+  margin-bottom: 8px;
+}
+
+.pk-intro-text {
+  font-size: 0.88rem;
+  color: #e2e8f0;
+  line-height: 1.45;
+  margin-bottom: 16px;
+}
+
+.pk-start-btn {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 2px solid #fef08a;
+  background: linear-gradient(135deg, #eab308, #f97316);
+  color: #0f172a;
+  font-size: 0.96rem;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  box-shadow: 0 0 20px rgba(250, 204, 21, 0.45);
+  transition: transform 0.12s ease;
+}
+
+.pk-start-btn:active {
+  transform: scale(0.96);
+}
+/* ===============================
+   STILE GRAN FINALE 3D: MATRIOSKA
+   =============================== */
+.matr-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: radial-gradient(circle at 50% 40%, rgba(15, 23, 42, 0.92), rgba(2, 6, 23, 0.97));
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.matr-fx {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10002;
+}
+
+.matr-flash {
+  position: fixed;
+  inset: 0;
+  background: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 10003;
+}
+
+.matr-flash.attivo {
+  animation: matrFlash 0.65s ease-out;
+}
+
+@keyframes matrFlash {
+  0%   { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+
+.matr-card {
+  position: relative;
+  z-index: 10001;
+  width: 100%;
+  max-width: 400px;
+  background: radial-gradient(circle at 50% 0%, #1e293b 0%, #090f1d 75%);
+  border: 2px solid rgba(253, 230, 138, 0.7);
+  border-radius: 22px;
+  padding: 22px 18px;
+  text-align: center;
+  overflow: hidden;
+  box-shadow: 0 24px 55px rgba(0, 0, 0, 0.75), 0 0 36px rgba(253, 230, 138, 0.18);
+}
+
+.matr-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid #475569;
+  background: rgba(15, 23, 42, 0.85);
+  color: #cbd5e1;
+  cursor: pointer;
+}
+
+.matr-badge {
+  display: inline-block;
+  background: rgba(253, 230, 138, 0.16);
+  color: #fde68a;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.matr-title {
+  font-size: 1.18rem;
+  color: #f8fafc;
+  margin-bottom: 6px;
+}
+
+.matr-desc {
+  font-size: 0.86rem;
+  color: #cbd5e1;
+  line-height: 1.4;
+  min-height: 38px;
+  margin-bottom: 8px;
+}
+
+/* SCENA 3D */
+.matr-scene {
+  position: relative;
+  height: 210px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 800px;
+  cursor: pointer;
+  user-select: none;
+  touch-action: none;
+  margin-bottom: 10px;
+}
+
+.matr-shadow {
+  position: absolute;
+  bottom: 22px;
+  width: 130px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0, 0, 0, 0.75), transparent 72%);
+  filter: blur(4px);
+  pointer-events: none;
+}
+
+.matr-beam {
+  position: absolute;
+  bottom: 70px;
+  width: 150px;
+  height: 170px;
+  background: linear-gradient(to top, var(--beam-col, #fde047), transparent);
+  clip-path: polygon(28% 100%, 72% 100%, 100% 0%, 0% 0%);
+  opacity: 0;
+  filter: blur(8px);
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.matr-beam.acceso {
+  opacity: 0.75;
+}
+
+.matr-cube-wrap {
+  width: 116px;
+  height: 116px;
+  transform-style: preserve-3d;
+  transition: transform 0.35s ease, opacity 0.35s ease;
+}
+
+.matr-cube-wrap.entra-da-dentro {
+  animation: matrEmergi 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes matrEmergi {
+  0%   { opacity: 0; transform: translateY(55px) scale(0.35); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.matr-cube-wrap.esce-via {
+  opacity: 0;
+  transform: translateY(45px) scale(1.25);
+}
+
+.matr-cube-wrap.colpo-3d {
+  animation: matrSquash 0.24s ease-out;
+}
+
+@keyframes matrSquash {
+  0%   { transform: scale3d(1, 1, 1); }
+  35%  { transform: scale3d(1.14, 0.84, 1.14) translateY(8px); }
+  100% { transform: scale3d(1, 1, 1); }
+}
+
+.matr-cube-wrap.levita {
+  transform: translateY(-22px) scale(1.06);
+}
+
+.matr-cube {
+  position: relative;
+  width: 116px;
+  height: 116px;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--tilt-x, -18deg)) rotateY(var(--tilt-y, -32deg));
+  transition: transform 0.22s ease-out;
+}
+
+.matr-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  backface-visibility: visible;
+  overflow: hidden;
+}
+
+.matr-front  { transform: translateZ(58px); }
+.matr-back   { transform: rotateY(180deg) translateZ(58px); }
+.matr-right  { transform: rotateY(90deg) translateZ(58px); filter: brightness(0.84); }
+.matr-left   { transform: rotateY(-90deg) translateZ(58px); filter: brightness(0.92); }
+.matr-bottom { transform: rotateX(-90deg) translateZ(58px); filter: brightness(0.6); }
+
+/* Nucleo luminoso dentro la scatola */
+.matr-inner-core {
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff, #fde047 60%, transparent 80%);
+  transform: translateY(-10px);
+  filter: blur(4px);
+}
+
+/* Coperchio 3D incernierato sul bordo posteriore */
+.matr-lid-hinge {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 116px;
+  height: 116px;
+  transform-style: preserve-3d;
+  transform-origin: 50% 0 0;
+  transform: translateZ(-58px) rotateX(calc(90deg + var(--lid-open, 0deg)));
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.matr-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: brightness(1.08);
+}
+
+.matr-bow {
+  position: relative;
+  z-index: 3;
+  font-size: 2.2rem;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.45));
+}
+
+.matr-rib-v {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 18px;
+  transform: translateX(-50%);
+}
+
+.matr-rib-h {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 18px;
+  transform: translateY(-50%);
+}
+
+/* TEMA 1: Cartone grezzo */
+.matr-cube.lv-1 .matr-face {
+  background: linear-gradient(145deg, #c0844a, #8d5b2b);
+  border: 2px solid #6b421c;
+}
+.matr-cube.lv-1 .matr-rib-v,
+.matr-cube.lv-1 .matr-rib-h {
+  background: rgba(254, 243, 199, 0.55);
+}
+
+/* TEMA 2: Velluto Rosso & Oro */
+.matr-cube.lv-2 .matr-face {
+  background: linear-gradient(145deg, #dc2626, #7f1d1d);
+  border: 2px solid #fde047;
+}
+.matr-cube.lv-2 .matr-rib-v,
+.matr-cube.lv-2 .matr-rib-h {
+  background: linear-gradient(90deg, #fef08a, #eab308);
+}
+
+/* TEMA 3: Cristallo Azzurro */
+.matr-cube.lv-3 .matr-face {
+  background: linear-gradient(145deg, rgba(56, 189, 248, 0.92), rgba(29, 78, 216, 0.92));
+  border: 2px solid #e0f2fe;
+  box-shadow: inset 0 0 18px rgba(255, 255, 255, 0.45);
+}
+.matr-cube.lv-3 .matr-rib-v,
+.matr-cube.lv-3 .matr-rib-h {
+  background: rgba(255, 255, 255, 0.65);
+}
+
+/* TEMA 4: Scrigno Reale d'Oro */
+.matr-cube.lv-4 .matr-face {
+  background: linear-gradient(145deg, #fef08a, #eab308 55%, #b45309);
+  border: 2px solid #ffffff;
+  box-shadow: inset 0 0 18px rgba(255, 255, 255, 0.55);
+}
+.matr-cube.lv-4 .matr-rib-v,
+.matr-cube.lv-4 .matr-rib-h {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.matr-progress-track {
+  width: 100%;
+  height: 10px;
+  background: #060b19;
+  border: 1px solid #334155;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.matr-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #fde047, #fb923c);
+  transition: width 0.12s ease;
+}
+
+.matr-status {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #fde68a;
+  min-height: 20px;
+}
+
+.matr-slider-wrap {
+  margin-top: 12px;
+  padding: 10px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid #fde047;
+  border-radius: 12px;
+}
+
+.matr-slider {
+  width: 100%;
+  accent-color: #facc15;
+  cursor: pointer;
+}
+
+.matr-slider-hint {
+  font-size: 0.76rem;
+  color: #fef08a;
+  margin-top: 4px;
+  font-weight: 700;
+}
+
+/* RIVELAZIONE FINALE CON AURA ROTANTE */
+.matr-reveal {
+  position: relative;
+  padding: 12px 4px;
+  animation: matrEmergi 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.matr-sunburst {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 420px;
+  height: 420px;
+  margin: -210px 0 0 -210px;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(253, 224, 71, 0.14) 0deg 15deg,
+    transparent 15deg 30deg
+  );
+  animation: matrSpinSun 14s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes matrSpinSun {
+  to { transform: rotate(360deg); }
+}
+
+.matr-reveal-content {
+  position: relative;
+  z-index: 2;
+}
+
+.matr-reveal-crown {
+  font-size: 2.3rem;
+  margin-bottom: 8px;
+}
+
+.matr-reveal-title {
+  font-size: 1.35rem;
+  color: #fde047;
+  margin-bottom: 10px;
+  text-shadow: 0 0 14px rgba(253, 224, 71, 0.5);
+}
+
+.matr-reveal-text {
+  font-size: 0.95rem;
+  color: #f8fafc;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.matr-reveal-img {
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-top: 12px;
+  border: 2px solid #fde68a;
+}
+/* ===============================
+   RIFINITURE VISIVE & MICRO-ANIMAZIONI
+   =============================== */
+
+/* 1. Filo di lucine di Natale in cima */
+.lucine-top {
+  position: relative;
+  width: 100%;
+  height: 36px;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  overflow: hidden;
+  pointer-events: none;
+  margin-bottom: 4px;
+}
+
+.lucine-top::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: -10px;
+  right: -10px;
+  height: 3px;
+  background: #334155;
+  border-radius: 50%;
+}
+
+.lucina-bulb {
+  position: relative;
+  top: 7px;
+  width: 11px;
+  height: 15px;
+  border-radius: 50% 50% 45% 45%;
+  background: var(--bulb-col, #fde047);
+  box-shadow: 0 0 12px var(--bulb-col, #fde047);
+  animation: lucinaLampeggia 1.8s ease-in-out infinite alternate;
+  animation-delay: var(--bulb-delay, 0s);
+}
+
+.lucina-bulb::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 3px;
+  width: 5px;
+  height: 4px;
+  background: #475569;
+  border-radius: 2px;
+}
+
+@keyframes lucinaLampeggia {
+  0%   { opacity: 0.45; transform: scale(0.92); box-shadow: 0 0 4px var(--bulb-col); }
+  100% { opacity: 1; transform: scale(1.08); box-shadow: 0 0 16px var(--bulb-col); }
+}
+
+/* 2. Apertura 3D dello sportello sulle caselle */
+.casella {
+  perspective: 750px;
+  transition: transform 0.2s ease, box-shadow 0.25s ease;
+}
+
+.casella:not(.bloccata):not(.risolta):hover {
+  transform: translateY(-3px) scale(1.03);
+}
+
+.casella .sportello {
+  transform-origin: left center;
+  backface-visibility: hidden;
+  transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease;
+}
+
+.casella.risolta .sportello {
+  transform: rotateY(-120deg);
+  opacity: 0.25;
+  pointer-events: none;
+}
+
+/* 3. Casella del giorno attivo che "chiama" */
+.casella.oggi-attiva {
+  border-color: #fde047 !important;
+  box-shadow: 0 0 18px rgba(253, 224, 71, 0.55);
+  animation: oggiChiama 2s ease-in-out infinite;
+}
+
+.casella.oggi-attiva .sportello {
+  color: #fef08a;
+  text-shadow: 0 0 10px rgba(253, 224, 71, 0.7);
+}
+
+@keyframes oggiChiama {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 14px rgba(253, 224, 71, 0.45); }
+  50%      { transform: scale(1.045); box-shadow: 0 0 26px rgba(253, 224, 71, 0.85); }
+}
+
+/* 4. Scintille al clic */
+.scintilla-click {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9998;
+  font-size: 0.9rem;
+  color: #fde047;
+  text-shadow: 0 0 8px rgba(253, 224, 71, 0.9);
+  animation: scintillaVola 0.65s ease-out forwards;
+}
+
+@keyframes scintillaVola {
+  0%   { opacity: 1; transform: translate(-50%, -50%) scale(0.6) rotate(0deg); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.2) rotate(140deg); }
+}
+
+/* 5. Modale con sfocatura ed entrata elastica */
+#modale:not(.nascosto) {
+  backdrop-filter: blur(6px);
+  animation: modaleFadeIn 0.22s ease-out;
+}
+
+#modale:not(.nascosto) > * {
+  animation: modalePopIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes modaleFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes modalePopIn {
+  0%   { opacity: 0; transform: scale(0.88) translateY(14px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* 6. Barra del progresso "viva" con riflesso scorrevole */
+#barra-riempimento {
+  position: relative;
+  overflow: hidden;
+}
+
+#barra-riempimento::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 45%;
+  left: -50%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  animation: barraRiflesso 2.4s ease-in-out infinite;
+}
+
+@keyframes barraRiflesso {
+  0%   { left: -50%; }
+  100% { left: 120%; }
+}
+
+/* 7. Effetto battito sul bottone del Regalo Finale sbloccato */
+#btn-regalo.sbloccato {
+  box-shadow: 0 0 22px rgba(250, 204, 21, 0.6);
+  animation: battitoRegalo 1.6s ease-in-out infinite;
+}
+
+@keyframes battitoRegalo {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 18px rgba(250, 204, 21, 0.5); }
+  50%      { transform: scale(1.03); box-shadow: 0 0 30px rgba(250, 204, 21, 0.9); }
+}
+/* ===============================
+   EXTRA: COUNTDOWN, STELLE CADENTI, AUDIO & SLITTA
+   =============================== */
+
+/* Barra countdown + tasto audio */
+.extra-topbar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin: 4px auto 12px;
+  padding: 0 12px;
+  flex-wrap: wrap;
+}
+
+.countdown-pill {
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(253, 230, 138, 0.45);
+  color: #fde68a;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 999px;
+  backdrop-filter: blur(4px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+.audio-toggle-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(253, 230, 138, 0.5);
+  background: rgba(15, 23, 42, 0.82);
+  color: #ffffff;
+  font-size: 0.95rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s ease, background-color 0.2s ease;
+}
+
+.audio-toggle-btn:hover {
+  background: #1e293b;
+  transform: scale(1.08);
+}
+
+/* Stelle cadenti */
+.stella-cadente {
+  position: fixed;
+  width: 110px;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(253, 230, 138, 0.95) 85%, #ffffff);
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: 1;
+  filter: drop-shadow(0 0 6px #fde047);
+  animation: stellaVola 1.1s linear forwards;
+}
+
+@keyframes stellaVola {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(24deg) scaleX(0.4);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(45px, 20px) rotate(24deg) scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(340px, 155px) rotate(24deg) scaleX(0.7);
+  }
+}
+
+/* Easter Egg: Slitta di Babbo Natale */
+.slitta-easter {
+  position: fixed;
+  top: 16%;
+  left: -260px;
+  z-index: 9997;
+  font-size: 2.3rem;
+  white-space: nowrap;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
+  animation: slittaPassa 4.2s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+}
+
+@keyframes slittaPassa {
+  0%   { transform: translate(0, 0) rotate(-4deg); }
+  25%  { transform: translate(35vw, -22px) rotate(3deg); }
+  55%  { transform: translate(75vw, 14px) rotate(-3deg); }
+  100% { transform: translate(calc(100vw + 340px), -18px) rotate(2deg); }
+}

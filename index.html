@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendario dell'Avvento</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="neve"></canvas>
+
+  <div class="contenitore">
+    <header>
+      <h1>Calendario dell'Avvento</h1>
+      <p class="sottotitolo">Risolvi l'indovinello di ogni giorno per sbloccare il regalo finale.</p>
+
+      <div class="progresso-box">
+        <div class="progresso-testo">
+          <span>Progressi:</span>
+          <strong id="contatore">0 / 24</strong>
+        </div>
+        <div class="barra-sfondo">
+          <div id="barra-riempimento"></div>
+        </div>
+      </div>
+    </header>
+
+    <main id="griglia-calendario" class="griglia"></main>
+
+    <section class="regalo-sezione">
+      <button id="btn-regalo" class="btn-regalo bloccato" disabled>
+        🎁 Regalo Finale (Risolvi tutti i 24 giorni per sbloccarlo)
+      </button>
+    </section>
+
+    <div id="barra-test" class="barra-test nascosto">
+      <span>🛠️ Modalità Test attiva (tutte le date sono sbloccate)</span>
+      <div>
+        <button id="btn-test-sblocca" class="btn-piccolo">Simula 24/24</button>
+        <button id="btn-test-reset" class="btn-piccolo">Azzera progressi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Finestra popup -->
+  <div id="modale" class="modale nascosto">
+    <div class="modale-contenuto">
+      <button id="chiudi-modale" class="chiudi">&times;</button>
+      <span id="modale-giorno-badge" class="badge">Giorno 1</span>
+      <h2 id="modale-titolo">Titolo</h2>
+
+      <!-- Vista Indovinello classico -->
+      <div id="sezione-indovinello">
+        <p id="modale-indovinello" class="testo-indovinello"></p>
+        <form id="form-risposta">
+          <input type="text" id="input-risposta" placeholder="Scrivi qui la tua risposta..." autocomplete="off" required>
+          <button type="submit" class="btn-principale">Verifica risposta</button>
+        </form>
+        <p id="messaggio-errore" class="errore nascosto"></p>
+        <button id="btn-indizio" class="btn-secondario nascosto">💡 Mostra un indizio</button>
+        <p id="testo-indizio" class="indizio nascosto"></p>
+      </div>
+
+      <!-- Vista Mini-gioco (fuori da sezione-indovinello) -->
+      <div id="sezione-gioco" class="nascosto"></div>
+
+      <!-- Vista Sorpresa -->
+      <div id="sezione-sorpresa" class="nascosto">
+        <div class="sorpresa-box">
+          <p id="sorpresa-testo"></p>
+          <img id="sorpresa-immagine" class="nascosto" src="" alt="Sorpresa del giorno">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast nascosto"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="giorni.js"></script>
+  <script src="giochi.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
